@@ -41,5 +41,17 @@ class ContentRecommender:
         self._titles_lower = self.df["title"].str.lower()
         self.vectorizer: TfidfVectorizer | None = None
         self.matrix = None
-
-   
+        
+    def _build_soup(self) -> pd.Series:
+        genres = _to_tokens(self.df["listed_in"])
+        director = _to_tokens(self.df["director"])
+        cast = _to_tokens(self.df["cast"])
+        country = _to_tokens(self.df["country"])
+        description = self.df["description"].astype("string").fillna("")
+        
+        return (
+            genres + " " + genres + " " + genres + " "
+            + director + " " + director + " "
+            + cast + " "
+            + description
+        )
