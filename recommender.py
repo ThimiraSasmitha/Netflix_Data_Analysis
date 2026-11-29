@@ -83,5 +83,5 @@ class ContentRecommender:
             logger.info("'%s' not found - using closest match '%s'", title, self.df.loc[match, "title"])
             return match
         
-        suggestions = self.df["title"].sample(mins (5, len(self.df)), random_state=0).tolist()
+        suggestions = self.df["title"].sample(min(5, len(self.df)), random_state=0).tolist()
         raise ValueError(f"Title '{title}' not found. Examples of valid titles: {suggestions}")
