@@ -45,7 +45,6 @@ class ContentRecommender:
         self.vectorizer: TfidfVectorizer | None = None
         self.matrix = None
 
-    # ------------------------------------------------------------------ #
     def _build_soup(self) -> pd.Series:
         """Combine the descriptive columns into one weighted text field."""
         genres = _to_tokens(self.df["listed_in"])
@@ -75,7 +74,6 @@ class ContentRecommender:
         logger.info("Recommender fitted: %s titles x %s features", *self.matrix.shape)
         return self
 
-    # ------------------------------------------------------------------ #
     def _find_index(self, title: str) -> int:
         """Locate a title (case-insensitive, with fuzzy fallback)."""
         query = title.strip().lower()
