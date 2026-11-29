@@ -85,3 +85,20 @@ class ContentRecommender:
         
         suggestions = self.df["title"].sample(min(5, len(self.df)), random_state=0).tolist()
         raise ValueError(f"Title '{title}' not found. Examples of valid titles: {suggestions}")
+    
+    def recommender(self, title: str, n: int = 10, same_type: bool = False) -> pd.DataFrame:
+        if self.matrix is None:
+            raise RuntimeError("Call fit() before recommend().")
+
+        idx = self._find_index(title)
+        scores = linear_kernel(self.matrix[idx], self.matrix).ravel()
+        scores[idx] = -1.0  # never recommend the title itself
+
+        if same_type:
+            other_type = (self.df["type"] != self.df.loc[idx, "type"]).to_numpy()
+            scores[other_type] = -1.0
+            
+        top = np.argsort(scores)[::-1][:n]
+        result = self.df.loc[top, RESULT_COLUMNS].copy()
+        result["similarity"] = scores[top].round(3)
+        return result.reset_index(drop=True)
