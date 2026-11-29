@@ -71,13 +71,13 @@ class ContentRecommender:
         return self
     
     def _find_index(self, title:str) -> int:
+        """Locate a title (case-insensitive, with fuzzy fallback)."""
         query = title.strip().lower()
         exact = np.flatnonzero((self._titles_lower == query).to_numpy())
         if exact.size:
             return int(exact[0])
         
-        close = difflib.get_close_matches(query, self._titles_lower.tolist(), n=1,
-cutoff=0.6)
+        close = difflib.get_close_matches(query, self._titles_lower.tolist(), n=1, cutoff=0.6)
         if close:
             match = int(np.flatnonzero((self._titles_lower == close[0]).to_numpy())[0])
             logger.info("'%s' not found - using closest match '%s'", title, self.df.loc[match, "title"])
