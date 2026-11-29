@@ -22,3 +22,8 @@ from config import UNKNOWN
 logger = logging.getLogger(__name__)
 
 RESULT_COLUMNS = ["title", "type", "release_year", "listed_in", "rating"]
+
+def_to_tokens(series: pd.Series) -> pd.Series:
+    cleaned = series.astype("string").fillna("").replace(UNKNOWN, "")
+    cleaned = cleaned.str.lower().str.replace(r"[^a-z0-9,]", "", regex=True)
+    return cleaned.str.replace(",", " ", regex=False)   
