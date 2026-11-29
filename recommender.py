@@ -53,5 +53,6 @@ class ContentRecommender:
             genres + " " + genres + " " + genres + " "
             + director + " " + director + " "
             + cast + " "
+            + country + " "
             + description
         )
