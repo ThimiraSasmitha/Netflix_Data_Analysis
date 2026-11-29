@@ -43,6 +43,7 @@ class ContentRecommender:
         self.matrix = None
         
     def _build_soup(self) -> pd.Series:
+        """Combine the descriptive columns into one weighted text field."""
         genres = _to_tokens(self.df["listed_in"])
         director = _to_tokens(self.df["director"])
         cast = _to_tokens(self.df["cast"])
