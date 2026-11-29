@@ -87,6 +87,14 @@ class ContentRecommender:
         raise ValueError(f"Title '{title}' not found. Examples of valid titles: {suggestions}")
     
     def recommender(self, title: str, n: int = 10, same_type: bool = False) -> pd.DataFrame:
+        """
+        Return the n titles most similar to `title`.
+
+        Parameters
+        ----------
+        same_type : if True only recommend the same kind of content
+                    (movies for a movie, TV shows for a TV show).
+        """
         if self.matrix is None:
             raise RuntimeError("Call fit() before recommend().")
 
