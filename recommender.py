@@ -67,6 +67,21 @@ class ContentRecommender:
             min_df=2,
         )
         self.matrix = self.vectorizer.fit_transform(self._build_soup())
-        logger.info("Recommender fitted: %s titles x %s features",
-*self.matrix.shape)
+        logger.info("Recommender fitted: %s titles x %s features", *self.matrix.shape)
         return self
+    
+    def _find_index(self, title:str) -> int:
+        query = title.strip().lower()
+        exact = np.flatnonzero((self._titles_lower == query).to_numpy())
+        if exact.size:
+            return int(exact[0])
+        
+        close = difflib.get_close_matches(query, self._titles_lower.tolist(), n=1,
+cutoff=0.6)
+        if close:
+            match = int(np.flatnonzero((self._titles_lower == close[0]).to_numpy())[0])
+            logger.info("'%s' not found - using closest match '%s'", title, self.df.loc[match, "title"])
+            return match
+        
+        suggestions = self.df["title"].sample(mins (5, len(self.df)), random_state=0).tolist()
+        raise ValueError(f"Title '{title}' not found. Examples of valid titles: {suggestions}")
