@@ -33,8 +33,13 @@ def to_tokens(series: pd.Series) -> pd.Series:
     cleaned = series.astype("string").fillna("").replace(UNKNOWN, "")
     cleaned = cleaned.str.lower().str.replace(r"[^a-z0-9,]", "", regex=True)
     return cleaned.str.replace(",", " ", regex=False)
-
 class ContentRecommender:
     """TF-IDF + cosine-similarity recommender over the cleaned catalog."""
+    def __init__(self, df: pd.DataFrame, max_features: int = 30000) -> None:
+        self.df = df.reset_index(drop=True)
+        self.max_features = max_features
+        self._titles_lower = self.df["title"].str.lower()
+        self.vectorizer: TfidfVectorizer | None = None
+        self.matrix = None
 
    
