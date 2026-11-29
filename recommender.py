@@ -59,6 +59,7 @@ class ContentRecommender:
         )
         
     def fit(self) -> "ContentRecommender":
+        """Vectorise the catalog. Must be called once before `recommend`."""
         self.vectorizer = TfidfVectorizer(
             stop_words="english",
             max_features=self.max_features,
