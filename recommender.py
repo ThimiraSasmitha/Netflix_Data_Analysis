@@ -57,3 +57,15 @@ class ContentRecommender:
             + country + " "
             + description
         )
+        
+    def fit(self) -> "ContentRecommender":
+        self.vectorizer = TfidfVectorizer(
+            stop_words="english",
+            max_features=self.max_features,
+            ngram_range=(1, 2),
+            min_df=2,
+        )
+        self.matrix = self.vectorizer.fit_transform(self._build_soup())
+        logger.info("Recommender fitted: %s titles x %s features",
+*self.matrix.shape)
+        return self
