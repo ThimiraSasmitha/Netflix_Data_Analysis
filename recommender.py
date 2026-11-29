@@ -6,3 +6,19 @@ director, cast, country and plot description, weigh the words with TF-IDF and
 then recommend the titles whose vectors are most similar (cosine similarity)
 to the one the user likes.
 """
+
+from __future__ import annotations
+
+import difflib
+import logging
+
+import numpy as np
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import linear_kernel
+
+from config import UNKNOWN
+
+logger = logging.getLogger(__name__)
+
+RESULT_COLUMNS = ["title", "type", "release_year", "listed_in", "rating"]
