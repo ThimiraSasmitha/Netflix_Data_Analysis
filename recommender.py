@@ -114,4 +114,5 @@ class ContentRecommender:
         result = self.df.loc[top, RESULT_COLUMNS].copy()
         result["similarity"] = scores[top].round(3)
         return result.reset_index(drop=True)
-    
+
+gerjiofplgtp[d]
