@@ -69,3 +69,7 @@ MOVIE_RATINGS = {
     "TV-Y": 3, "TV-G": 2, "TV-Y7": 1.5, "NR": 1, "G": 0.5,
 }
 
+TV_RATINGS = {
+    "TV-MA": 40, "TV-14": 32, "TV-PG": 10, "TV-Y7": 7, "TV-Y": 4,
+    "TV-G": 3, "TV-Y7-FV": 0.5, "NR": 0.3,
+}
