@@ -219,3 +219,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 .continue/agents/new-config.yaml
+
+# Project data and generated outputs
+data/
+outputs/
