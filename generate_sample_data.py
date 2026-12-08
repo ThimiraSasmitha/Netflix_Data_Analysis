@@ -56,3 +56,9 @@ TV_GENRES = {
     "Korean TV Shows": (4, ["chaebol", "romance", "school", "revenge", "idol", "family"]),
 }
 
+COUNTRIES = {
+    "United States": 35, "India": 12, "United Kingdom": 8, "Japan": 5, "South Korea": 5, "Canada": 4,
+    "France": 3, "Spain": 3, "Mexico": 3, "Egypt": 2, "Turkey": 2,
+    "Germany": 2, "Brazil": 2, "Australia": 2, "Nigeria": 1.5, "Indonesia": 1.5,
+    "Philippines": 1, "Argentina": 1, "Italy": 1, "Thailand": 1,
+}
