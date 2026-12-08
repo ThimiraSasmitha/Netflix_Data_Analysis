@@ -62,3 +62,10 @@ COUNTRIES = {
     "Germany": 2, "Brazil": 2, "Australia": 2, "Nigeria": 1.5, "Indonesia": 1.5,
     "Philippines": 1, "Argentina": 1, "Italy": 1, "Thailand": 1,
 }
+
+
+MOVIE_RATINGS = {
+    "TV-MA": 30, "TV-14": 25, "R": 17, "PG-13": 8, "TV-PG": 7, "PG": 6,
+    "TV-Y": 3, "TV-G": 2, "TV-Y7": 1.5, "NR": 1, "G": 0.5,
+}
+
