@@ -38,3 +38,21 @@ MOVIE_GENRES = {
     "Music & Musicals": (3, ["band", "concert", "songwriter", "stage musical", "orchestra", "festival"]),
     "Anime Features": (2, ["spirit", "samurai", "mecha", "magic academy", "legendary sword", "rival"]),
 }
+
+TV_GENRES = {
+    "International TV Shows": (20, ["culture", "tradition", "village", "migration", "festival", "city life"]),
+    "TV Dramas": (18, ["family", "struggle", "secret", "love", "betrayal", "small town"]),
+    "TV Comedies": (12, ["hilarious", "workplace", "friends", "awkward", "roommates", "sitcom"]),
+    "Crime TV Shows": (10, ["detective", "cartel", "investigation", "heist", "undercover", "trial"]),
+    "Reality TV": (8, ["competition", "contestants", "makeover", "dating", "house", "challenge"]),
+    "Kids' TV": (8, ["adventure", "magical", "puppy", "school", "friendship", "toy"]),
+    "Docuseries": (7, ["investigation", "true story", "interviews", "history", "archive", "science"]),
+    "Romantic TV Shows": (6, ["romance", "long-distance", "heartbreak", "second chance", "wedding", "summer"]),
+    "Anime Series": (5, ["spirit", "samurai", "mecha", "magic academy", "legendary sword", "rival"]),
+    "British TV Shows": (4, ["london", "countryside", "royal", "pub", "inspector", "boarding school"]),
+    "TV Action & Adventure": (4, ["chase", "mercenary", "explosive", "rescue", "revenge", "expedition"]),
+    "TV Mysteries": (3, ["whodunit", "missing person", "clues", "small town", "conspiracy", "twist"]),
+    "TV Sci-Fi & Fantasy": (3, ["alien", "time travel", "dystopia", "wizard", "space station", "portal"]),
+    "Korean TV Shows": (4, ["chaebol", "romance", "school", "revenge", "idol", "family"]),
+}
+
