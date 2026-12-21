@@ -11,7 +11,7 @@ Usage:
     python generate_sample_data.py --rows 2000
 """
 
-from _future__ import annotations
+from __future__ import annotations
 import argparse
 import logging
 from pathlib import Path
