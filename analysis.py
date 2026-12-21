@@ -107,7 +107,7 @@ def top_values(
 ) -> pd.DataFrame:
     """Most frequent values of a (possibly comma-separated) column."""  
     subset = _filter_type(df, content_type)
-    counts = explode_multivalue(subset. column)[column].value_counts().head(n)
+    counts = explode_multivalue(subset, column)[column].value_counts().head(n)
     return counts.rename_axis(column).reset_index(name="count")
 
 def country_content_mix(df: pd.DataFrame, n: int = TOP_N) -> pd.DataFrame:
@@ -116,7 +116,7 @@ def country_content_mix(df: pd.DataFrame, n: int = TOP_N) -> pd.DataFrame:
     top = exploded["country"].value_counts().head(n).index
     subset = exploded[exploded["country"].isin(top)]
     mix = pd.crosstab(subset["country"], subset["type"]).loc[list(top)]
-    mix = mix.reindex(columns=["Movies", "TV Show"], fill_value=0)
+    mix = mix.reindex(columns=["Movie", "TV Show"], fill_value=0)
     return mix
 
 def genre_trend_over_time(df: pd.DataFrame, n: int = 5) -> pd.DataFrame:
