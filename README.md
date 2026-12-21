@@ -23,13 +23,20 @@ Everything runs from one command: `python main.py`.
 
 ## Key findings
 
-<!--
-  Run `python main.py`, then paste the contents of outputs/insights.txt here.
-  Example of the format:
+Results from running the pipeline on the full dataset (8,806 titles after cleaning):
 
-  - The catalog holds ... titles: ...% movies and ...% TV shows.
-  - The busiest year for new additions was ..., with ... titles added.
--->
+- **Movies outnumber TV shows more than two to one**: 69.6% of titles are movies and 30.4% are TV shows.
+- **2019 was the peak year for additions**, with 2,015 titles added to the catalog.
+- **July is the busiest month for new content** (827 titles across all years) and February the quietest (563).
+- **The United States leads production**: 3,690 titles (41.9% of the catalog) list the US as a country. Co-productions count toward every country they list, so country shares add up to more than 100%.
+- **The most common genres** are International Movies, Dramas and Comedies.
+- **Adult-oriented content dominates**: 45.5% of titles are rated TV-MA, R or NC-17.
+- **Movies are short**: the median runtime is 98 minutes, and 18.6% run longer than two hours.
+- **Most TV shows get one season**: 67.0% have a single season.
+- **Content arrives quickly**: titles typically reach Netflix about a year after release, and 63.1% are added within two years.
+- **Most frequent director:** Rajiv Chilaka (22 titles). **Most frequent cast member:** Anupam Kher (43 titles).
+
+*The dataset is a snapshot that ends in 2021, so the most recent year is incomplete.*
 
 ## Getting started
 
