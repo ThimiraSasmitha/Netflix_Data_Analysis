@@ -82,8 +82,8 @@ RATING_TO_GROUP = {
 }
 RATING_GROUP_ORDER = ["Kids", "Older Kids", "Teens", "Adults", "Unrated"]
 
-MONTH_ABBR = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
-               "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
+MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+               "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 MONTH_FULL = ["January", "February", "March", "April", "May", "June",
               "July", "August", "September", "October", "November", "December"]
 # Analysis / modelling settings
