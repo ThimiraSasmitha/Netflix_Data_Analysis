@@ -47,7 +47,7 @@ def _hide_x_grid(ax: plt.Axes) -> None:
     ax.xaxis.grid(False)
 
 def _type_colors(columns) -> list[str]:
-    return [TYPE_COLORS.get(col, NETFLIX_GREY) for col in columns]
+    return [TYPE_COLORS.get(col, NETFLIX_GRAY) for col in columns]
 
 # Catalog composition
 
@@ -86,7 +86,7 @@ def plot_rating_distribution(table: pd.DataFrame, top: int = 12) -> Path:
 def plot_rating_groups(table: pd.DataFrame) -> Path:
     """Grouped bars of audience groups (Kids / Teens / Adults ...)."""
     fig, ax = plt.subplots(figsize=(9, 5.5))
-    table.plot(kind="bar", ax=ax, color=_type_colors(table.columns0), width=0.75)
+    table.plot(kind="bar", ax=ax, color=_type_colors(table.columns), width=0.75)
     ax.set_title("Who is Netflix Content Made For?")
     ax.set_xlabel("")
     ax.set_ylabel("Number of titles")
@@ -263,7 +263,7 @@ def create_all_plots(df: pd.DataFrame, tables: dict[str, pd.DataFrame]) -> list[
             color=NETFLIX_BLACK,
         ),
         "genre co-occurence": lambda:
-        plot_genre_cooccurrence(tables["genre_cooccurence_movies"]),
+        plot_genre_cooccurrence(tables["genre_cooccurrence_movies"]),
         "movie duration": lambda: plot_movie_duration(df),
         "tv seasons": lambda: plot_tv_seasons(df),
     }
