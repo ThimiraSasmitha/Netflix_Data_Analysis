@@ -88,7 +88,7 @@ MONTH_FULL = ["January", "February", "March", "April", "May", "June",
               "July", "August", "September", "October", "November", "December"]
 # Analysis / modelling settings
 TOP_N = 10
-RANDOM_SEED = 42
+RANDOM_STATE = 42
 
 # Plot styling
 NETFLIX_RED = "#E50914"
