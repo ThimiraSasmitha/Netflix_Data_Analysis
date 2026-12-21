@@ -43,7 +43,7 @@ Results from running the pipeline on the full dataset (8,806 titles after cleani
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/<your-username>/Netflix_Data_Analysis.git
+git clone https://github.com/<ThimiraSasmitha>/Netflix_Data_Analysis.git
 cd Netflix_Data_Analysis
 
 python -m venv .venv
