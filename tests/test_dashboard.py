@@ -260,3 +260,4 @@ def test_app_explains_what_to_do_when_there_is_no_dataset(run_app):
 
     assert not app.exception
     assert any("No dataset found" in info.value for info in app.info)
+    

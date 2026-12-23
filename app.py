@@ -257,3 +257,4 @@ with tab_recommend:
         recommendations = recommender.recommend(choice, n=n_recs, same_type=same_type)
         st.subheader("You might also like")
         st.dataframe(recommendations, hide_index=True)
+        
