@@ -126,4 +126,22 @@ def top_bar_chart(table: pd.DataFrame, label_col: str, color: str = NETFLIX_RED)
         .properties(height=height)
     )
 
- 
+def country_mix_chart(mix: pd.DataFrame) -> alt.Chart:
+    """Top countries, each bar split into Movies and TV Shows."""
+    long = _long_by_type(mix, "country")
+    order = list(mix.sum(axis=1).sort_values(ascending=False).index)
+    return (
+        alt.Chart(long)
+        .mark_bar()
+        .encode(
+            x=alt.X("titles:Q", title="Titles"),
+            y=alt.Y("country:N", sort=order, title=None, axis=alt.Axis(labelLimit=200)),
+            color=TYPE_COLOR,
+            tooltip=[
+                alt.Tooltip("country:N", title="Country"),
+                alt.Tooltip("type:N", title="Type"),
+                alt.Tooltip("titles:Q", title="Titles"),
+            ],
+        )
+        .properties(height=max(120, 28 * len(mix) + 30))
+    )
