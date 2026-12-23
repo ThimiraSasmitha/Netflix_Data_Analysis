@@ -230,3 +230,15 @@ def test_search_box_narrows_the_results_table(run_app):
     assert not app.exception
     caption = next(c.value for c in app.caption if c.value.endswith(" titles"))
     assert 0 < int(caption.split()[0].replace(",", "")) < 2000
+
+def test_recommender_tab_returns_the_requested_number_of_titles(run_app):
+    app = run_app()
+    title = app.selectbox(key="rec_title").options[0]
+    app.selectbox(key="rec_title").set_value(title)
+    app.slider(key="rec_n").set_value(5)
+    app.run()
+
+    assert not app.exception
+    recs = next(d.value for d in app.dataframe if "similarity" in d.value.columns)
+    assert len(recs) == 5
+    assert title not in set(recs["title"])
