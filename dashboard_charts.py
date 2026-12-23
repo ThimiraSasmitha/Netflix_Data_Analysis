@@ -26,3 +26,9 @@ def _prep(df: pd.DataFrame) -> pd.DataFrame:
             df[column] = df[column].astype(float)
     return df
 
+def _long_by_type(table: pd.DataFrame, id_col: str) -> pd.DataFrame:
+    """Reshape a (label x type) table into long format: label, type, titles."""
+    data = table.rename_axis(columns=None)
+    data = data.drop(columns=["Total"], errors="ignore")
+    data = data.reset_index().rename(columns={data.index.name or "index": id_col})
+    return _prep(data.melt(id_vars=id_col, var_name="type", value_name="titles"))
