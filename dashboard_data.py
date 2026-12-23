@@ -104,3 +104,15 @@ def apply_filters(
         mask &= _contains_any(df["listed_in"], genres)
 
     return df[mask]
+
+def search_titles(df: pd.DataFrame, query: str) -> pd.DataFrame:
+    """Case-insensitive substring search across title, cast, director, genre and plot."""
+    query = query.strip().lower()
+    if not query:
+        return df
+
+    haystack = pd.Series("", index=df.index, dtype="object")
+    for column in SEARCH_COLUMNS:
+        haystack = haystack + " | " + df[column].fillna("").astype(str)
+
+    return df[haystack.str.lower().str.contains(query, regex=False)]
