@@ -33,3 +33,13 @@ from data_loader import save_processed_data
 
 APP_PATH = Path(__file__).resolve().parent.parent / "app.py"
 
+# filter options
+def test_filter_options_describe_the_catalog(clean_df):
+    options = filter_options(clean_df)
+
+    assert options["types"] == ["Movie", "TV Show"]
+    assert (options["year_min"], options["year_max"]) == (2015, 2020)
+    assert options["rating_groups"] == ["Kids", "Teens", "Adults", "Unrated"]  # ordered, no 'Older Kids'
+    assert set(options["countries"]) == {"United States", "India", "Japan", "Canada", "United Kingdom"}
+    assert "Unknown" not in options["countries"]
+    assert "Dramas" in options["genres"]
