@@ -176,3 +176,17 @@ def run_app(monkeypatch):
         return app
 
     return _start
+
+def _count_line(app) -> str:
+    return next(m.value for m in app.markdown if "match the filters" in m.value)
+
+
+def test_app_starts_without_errors_and_shows_the_demo_banner(run_app):
+    app = run_app()
+
+    assert not app.exception
+    assert [tab.label for tab in app.tabs] == [
+        "📊 Overview", "🌍 Countries & genres", "👥 People", "🔎 Explore titles", "🎯 Recommender",
+    ]
+    assert any("synthetic" in warning.value for warning in app.warning)
+    assert dict((m.label, m.value) for m in app.metric)["Titles"] == "2,000"
