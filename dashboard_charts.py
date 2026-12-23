@@ -145,3 +145,27 @@ def country_mix_chart(mix: pd.DataFrame) -> alt.Chart:
         )
         .properties(height=max(120, 28 * len(mix) + 30))
     )
+
+def genre_trend_chart(trend: pd.DataFrame) -> alt.Chart:
+    """Lines: titles added per year for the most common genres."""
+    long = _prep(
+        trend.rename_axis(columns=None)
+        .reset_index()
+        .melt(id_vars="year_added", var_name="genre", value_name="titles")
+    )
+    return (
+        alt.Chart(long)
+        .mark_line(point=True)
+        .encode(
+            x=alt.X("year_added:O", title="Year added", axis=alt.Axis(labelAngle=-45)),
+            y=alt.Y("titles:Q", title="Titles added"),
+            color=alt.Color("genre:N", legend=alt.Legend(title=None, orient="top")),
+            tooltip=[
+                alt.Tooltip("year_added:O", title="Year"),
+                alt.Tooltip("genre:N", title="Genre"),
+                alt.Tooltip("titles:Q", title="Titles"),
+            ],
+        )
+        .properties(height=CHART_HEIGHT)
+    )
+
