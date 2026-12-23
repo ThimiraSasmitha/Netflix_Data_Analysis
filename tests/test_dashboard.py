@@ -148,3 +148,13 @@ def _chart_builders(df):
         "runtimes": lambda: charts.movie_runtime_chart(df),
         "seasons": lambda: charts.tv_seasons_chart(df),
     }
+
+@pytest.mark.parametrize("data_fixture", ["clean_df", "sample_clean"])
+def test_every_chart_builds_a_valid_vega_lite_spec(data_fixture, request):
+    pytest.importorskip("altair")
+    df = request.getfixturevalue(data_fixture)
+
+    for name, build in _chart_builders(df).items():
+        spec = build().to_dict()  # raises if the spec or its data are invalid
+        assert spec, f"chart '{name}' produced an empty spec"
+
