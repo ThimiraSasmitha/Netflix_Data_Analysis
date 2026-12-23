@@ -213,3 +213,20 @@ with tab_people:
             st.info("No cast information for this selection.")
         else:
             st.altair_chart(charts.top_bar_chart(actors, "cast", color="#564D4D"))
+
+# Explore titles
+with tab_explore:
+    query = st.text_input(
+        "Search titles, cast, directors, genres or plot",
+        placeholder="e.g. detective, Anupam Kher, anime...",
+        key="query",
+    )
+    results = search_titles(filtered, query)
+    st.caption(f"{len(results):,} titles")
+    st.dataframe(results[TABLE_COLUMNS], hide_index=True)
+    st.download_button(
+        "Download these results (CSV)",
+        data=results.to_csv(index=False).encode("utf-8"),
+        file_name="netflix_titles_filtered.csv",
+        mime="text/csv",
+    )
