@@ -190,3 +190,26 @@ with tab_where:
             st.altair_chart(charts.genre_trend_chart(trend))
     else:
         st.info("None of the selected titles has a date added.")
+
+# People
+with tab_people:
+    c1, c2 = st.columns([1, 2])
+    people_scope = c1.radio("Show", ["All", "Movie", "TV Show"], horizontal=True, key="people_scope")
+    people_n = c2.slider("How many to show", 5, 20, 10, key="top_n_people")
+    scope = None if people_scope == "All" else people_scope
+
+    left, right = st.columns(2)
+    with left:
+        st.subheader("Most frequent directors")
+        directors = top_values(filtered, "director", n=people_n, content_type=scope)
+        if directors.empty:
+            st.info("No director information for this selection.")
+        else:
+            st.altair_chart(charts.top_bar_chart(directors, "director", color="#564D4D"))
+    with right:
+        st.subheader("Most frequent cast members")
+        actors = top_values(filtered, "cast", n=people_n, content_type=scope)
+        if actors.empty:
+            st.info("No cast information for this selection.")
+        else:
+            st.altair_chart(charts.top_bar_chart(actors, "cast", color="#564D4D"))
