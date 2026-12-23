@@ -43,3 +43,31 @@ def test_filter_options_describe_the_catalog(clean_df):
     assert set(options["countries"]) == {"United States", "India", "Japan", "Canada", "United Kingdom"}
     assert "Unknown" not in options["countries"]
     assert "Dramas" in options["genres"]
+
+# apply filters
+def test_no_filters_returns_everything(clean_df):
+    assert len(apply_filters(clean_df)) == len(clean_df)
+
+
+def test_type_filter(clean_df):
+    assert set(apply_filters(clean_df, types=["Movie"])["title"]) == {"Alpha", "Gamma", "Delta"}
+
+
+def test_release_year_filter_is_inclusive(clean_df):
+    result = apply_filters(clean_df, release_years=(2018, 2020))
+    assert set(result["title"]) == {"Alpha", "Beta", "Gamma", "Epsilon"}  # Delta is 2015
+
+
+def test_audience_filter(clean_df):
+    assert set(apply_filters(clean_df, rating_groups=["Adults"])["title"]) == {"Alpha", "Delta"}
+
+
+def test_country_filter_matches_titles_with_several_countries(clean_df):
+    # Alpha lists "United States, India"
+    assert set(apply_filters(clean_df, countries=["India"])["title"]) == {"Alpha"}
+    assert set(apply_filters(clean_df, countries=["India", "Japan"])["title"]) == {"Alpha", "Beta"}
+
+
+def test_genre_filter_matches_titles_with_several_genres(clean_df):
+    assert set(apply_filters(clean_df, genres=["Dramas"])["title"]) == {"Alpha", "Delta"}
+    assert set(apply_filters(clean_df, genres=["Comedies"])["title"]) == {"Alpha"}
