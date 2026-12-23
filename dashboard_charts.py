@@ -16,3 +16,13 @@ TYPE_SCALE = alt.Scale(domain=list(TYPE_COLORS), range=list(TYPE_COLORS.values()
 TYPE_COLOR = alt.Color("type:N", scale=TYPE_SCALE, legend=alt.Legend(title=None, orient="top"))
 CHART_HEIGHT = 320
 
+def _prep(df: pd.DataFrame) -> pd.DataFrame:
+    """Convert pandas string/nullable dtypes to plain ones that Altair serialises safely."""
+    df = df.copy()
+    for column in df.columns:
+        if pd.api.types.is_string_dtype(df[column]):
+            df[column] = df[column].astype(object)
+        elif pd.api.types.is_extension_array_dtype(df[column]):
+            df[column] = df[column].astype(float)
+    return df
+
