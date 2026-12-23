@@ -23,6 +23,7 @@ from analysis import (
 )
 from dashboard_data import (
     apply_filters,
+    distinct_countries,
     filter_options,
     load_demo_data,
     load_real_data,
@@ -33,7 +34,8 @@ from data_loader import save_processed_data
 
 APP_PATH = Path(__file__).resolve().parent.parent / "app.py"
 
-# filter options
+
+# filter_options
 def test_filter_options_describe_the_catalog(clean_df):
     options = filter_options(clean_df)
 
@@ -44,7 +46,20 @@ def test_filter_options_describe_the_catalog(clean_df):
     assert "Unknown" not in options["countries"]
     assert "Dramas" in options["genres"]
 
-# apply filters
+
+# distinct_countries
+def test_distinct_countries_counts_every_country_of_a_co_production(clean_df):
+    alpha = clean_df[clean_df["title"] == "Alpha"]  # "United States, India"
+    assert distinct_countries(alpha) == 2
+
+
+def test_distinct_countries_ignores_unknown(clean_df):
+    gamma = clean_df[clean_df["title"] == "Gamma"]  # country is 'Unknown'
+    assert distinct_countries(gamma) == 0
+    assert distinct_countries(clean_df) == 5  # US, India, Japan, Canada, UK
+
+
+# apply_filters
 def test_no_filters_returns_everything(clean_df):
     assert len(apply_filters(clean_df)) == len(clean_df)
 
@@ -72,6 +87,7 @@ def test_genre_filter_matches_titles_with_several_genres(clean_df):
     assert set(apply_filters(clean_df, genres=["Dramas"])["title"]) == {"Alpha", "Delta"}
     assert set(apply_filters(clean_df, genres=["Comedies"])["title"]) == {"Alpha"}
 
+
 def test_filters_combine_with_and(clean_df):
     result = apply_filters(clean_df, types=["Movie"], countries=["Canada"], genres=["Dramas"])
     assert list(result["title"]) == ["Delta"]
@@ -79,6 +95,7 @@ def test_filters_combine_with_and(clean_df):
 
 def test_filters_can_produce_an_empty_result(clean_df):
     assert apply_filters(clean_df, types=["Movie"], genres=["Anime Series"]).empty
+
 
 # search_titles
 def test_search_matches_plot_text_case_insensitively(clean_df):
@@ -98,6 +115,7 @@ def test_search_treats_special_characters_literally(clean_df):
     assert search_titles(clean_df, "(").empty  # would raise if used as a regex
     assert search_titles(clean_df, "no such title").empty
 
+
 # Data loading
 def test_demo_data_is_clean_and_sized_as_requested():
     demo = load_demo_data(n_rows=50)
@@ -112,6 +130,7 @@ def test_real_data_availability_follows_the_files_on_disk(tmp_path, monkeypatch)
 
     (tmp_path / "clean.csv").write_text("x")
     assert real_data_available()
+
 
 def test_load_real_data_prefers_the_processed_csv(clean_df, tmp_path, monkeypatch):
     processed = tmp_path / "clean.csv"
@@ -131,6 +150,7 @@ def test_load_real_data_without_any_file_gives_helpful_error(tmp_path, monkeypat
     with pytest.raises(FileNotFoundError, match="main.py"):
         load_real_data()
 
+
 # Chart specs
 def _chart_builders(df):
     """Every dashboard chart, built from the real analysis tables."""
@@ -149,6 +169,7 @@ def _chart_builders(df):
         "seasons": lambda: charts.tv_seasons_chart(df),
     }
 
+
 @pytest.mark.parametrize("data_fixture", ["clean_df", "sample_clean"])
 def test_every_chart_builds_a_valid_vega_lite_spec(data_fixture, request):
     pytest.importorskip("altair")
@@ -157,6 +178,7 @@ def test_every_chart_builds_a_valid_vega_lite_spec(data_fixture, request):
     for name, build in _chart_builders(df).items():
         spec = build().to_dict()  # raises if the spec or its data are invalid
         assert spec, f"chart '{name}' produced an empty spec"
+
 
 # The app itself (headless)
 @pytest.fixture
@@ -177,6 +199,7 @@ def run_app(monkeypatch):
 
     return _start
 
+
 def _count_line(app) -> str:
     return next(m.value for m in app.markdown if "match the filters" in m.value)
 
@@ -191,6 +214,7 @@ def test_app_starts_without_errors_and_shows_the_demo_banner(run_app):
     assert any("synthetic" in warning.value for warning in app.warning)
     assert dict((m.label, m.value) for m in app.metric)["Titles"] == "2,000"
 
+
 def test_type_filter_updates_the_numbers(run_app):
     app = run_app()
     app.multiselect(key="types").set_value(["Movie"]).run()
@@ -198,6 +222,7 @@ def test_type_filter_updates_the_numbers(run_app):
     assert not app.exception
     assert dict((m.label, m.value) for m in app.metric)["TV shows"] == "0"
     assert "2,000** of 2,000" not in _count_line(app)
+
 
 def test_filters_that_match_nothing_show_a_warning_instead_of_crashing(run_app):
     app = run_app()
@@ -212,6 +237,7 @@ def test_filters_that_match_nothing_show_a_warning_instead_of_crashing(run_app):
     # the page must stop after the warning instead of drawing empty charts
     assert not app.metric
     assert not app.tabs
+
 
 def test_a_single_matching_title_still_renders_every_chart(run_app):
     app = run_app()
@@ -231,6 +257,7 @@ def test_search_box_narrows_the_results_table(run_app):
     caption = next(c.value for c in app.caption if c.value.endswith(" titles"))
     assert 0 < int(caption.split()[0].replace(",", "")) < 2000
 
+
 def test_recommender_tab_returns_the_requested_number_of_titles(run_app):
     app = run_app()
     title = app.selectbox(key="rec_title").options[0]
@@ -243,6 +270,7 @@ def test_recommender_tab_returns_the_requested_number_of_titles(run_app):
     assert len(recs) == 5
     assert title not in set(recs["title"])
 
+
 def test_app_copes_with_titles_that_have_no_date_added(run_app, sample_clean, monkeypatch):
     undated = sample_clean.copy()
     for column in ["date_added", "year_added", "month_added", "release_lag_years"]:
@@ -254,10 +282,18 @@ def test_app_copes_with_titles_that_have_no_date_added(run_app, sample_clean, mo
     assert not app.exception
     assert any("date added" in info.value for info in app.info)
 
+
 def test_app_explains_what_to_do_when_there_is_no_dataset(run_app):
     app = run_app()
     app.toggle(key="use_demo").set_value(False).run()
 
     assert not app.exception
     assert any("No dataset found" in info.value for info in app.info)
-    
+
+
+def test_countries_metric_counts_real_countries_only(run_app):
+    expected = distinct_countries(load_demo_data())
+    app = run_app()
+
+    assert expected == 20  # the generator uses 20 countries; 'Unknown' must not be the 21st
+    assert dict((m.label, m.value) for m in app.metric)["Countries"] == str(expected)
