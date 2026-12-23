@@ -34,3 +34,9 @@ from dashboard_data import (
     search_titles,
 )
 from recommender import ContentRecommender
+
+st.set_page_config(page_title="Netflix Data Explorer", page_icon="🎬", layout="wide")
+
+TABLE_COLUMNS = [
+    "title", "type", "release_year", "country", "listed_in", "rating", "duration", "director",
+]
