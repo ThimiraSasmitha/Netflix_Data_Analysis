@@ -199,3 +199,16 @@ def test_type_filter_updates_the_numbers(run_app):
     assert dict((m.label, m.value) for m in app.metric)["TV shows"] == "0"
     assert "2,000** of 2,000" not in _count_line(app)
 
+def test_filters_that_match_nothing_show_a_warning_instead_of_crashing(run_app):
+    app = run_app()
+    app.multiselect(key="genres").set_value(["Anime Features"])
+    app.multiselect(key="countries").set_value(["Egypt"])
+    app.multiselect(key="rating_groups").set_value(["Kids"])
+    app.slider(key="release_years").set_value((1950, 1951))
+    app.run()
+
+    assert not app.exception
+    assert any("No titles match" in warning.value for warning in app.warning)
+    # the page must stop after the warning instead of drawing empty charts
+    assert not app.metric
+    assert not app.tabs
