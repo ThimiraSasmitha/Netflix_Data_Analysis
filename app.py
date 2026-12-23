@@ -50,3 +50,28 @@ def load_data(use_demo: bool) -> pd.DataFrame:
 @st.cache_resource(show_spinner="Building the recommender (first time only)...")
 def get_recommender(_df: pd.DataFrame, data_key: str) -> ContentRecommender:
     return ContentRecommender(_df).fit()
+
+# Header and data source
+st.title("🎬 Netflix Data Explorer")
+st.caption("Explore the Netflix catalog: filter it, chart it, search it and find similar titles.")
+
+real_available = real_data_available()
+use_demo = st.sidebar.toggle(
+    "Use synthetic demo data",
+    value=not real_available,
+    key="use_demo",
+    help="Randomly generated titles for trying the app without the Kaggle dataset.",
+)
+
+if not real_available and not use_demo:
+    st.info(
+        "No dataset found. Download `netflix_titles.csv` from Kaggle into `data/raw/` "
+        "and run `python main.py`, or switch on **Use synthetic demo data** in the sidebar."
+    )
+    st.stop()
+
+if use_demo:
+    st.warning("You are viewing **synthetic demo data**. These results say nothing about the real Netflix catalog.")
+
+df = load_data(use_demo)
+options = filter_options(df)
