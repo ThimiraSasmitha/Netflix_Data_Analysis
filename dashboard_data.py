@@ -66,3 +66,13 @@ def filter_options(df: pd.DataFrame) -> dict:
         "countries": list(explode_multivalue(df, "country")["country"].value_counts().index),
         "genres": list(explode_multivalue(df, "listed_in")["listed_in"].value_counts().index),
     }
+
+# Filtering and search
+def _contains_any(series: pd.Series, selected: Sequence[str]) -> pd.Series:
+    """True where a comma-separated cell contains at least one selected value."""
+    wanted = set(selected)
+    flags = [
+        any(part.strip() in wanted for part in str(cell).split(","))
+        for cell in series.fillna("")
+    ]
+    return pd.Series(flags, index=series.index)
