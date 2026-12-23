@@ -156,7 +156,17 @@ with tab_overview:
             kind = "Movies" if n_movies else "TV shows"
         if kind == "Movies":
             st.subheader("Movie runtimes")
-            st.altair_chart(charts.movie_runtime_chart(filtered))
+            if movie_minutes.empty:
+                st.info("No runtime information for these movies.")
+            else:
+                st.altair_chart(charts.movie_runtime_chart(filtered))
+                outside = charts.movies_outside_runtime_range(filtered)
+                if outside:
+                    low, high = charts.RUNTIME_RANGE
+                    st.caption(
+                        f"{outside:,} movie{'s' if outside != 1 else ''} shorter than {low} "
+                        f"or longer than {high} minutes not shown."
+                    )
         else:
             st.subheader("Seasons per TV show")
             st.altair_chart(charts.tv_seasons_chart(filtered))
@@ -208,14 +218,14 @@ with tab_people:
         if directors.empty:
             st.info("No director information for this selection.")
         else:
-            st.altair_chart(charts.top_bar_chart(directors, "director", color="#564D4D"))
+            st.altair_chart(charts.top_bar_chart(directors, "director", color=charts.NEUTRAL_COLOR))
     with right:
         st.subheader("Most frequent cast members")
         actors = top_values(filtered, "cast", n=people_n, content_type=scope)
         if actors.empty:
             st.info("No cast information for this selection.")
         else:
-            st.altair_chart(charts.top_bar_chart(actors, "cast", color="#564D4D"))
+            st.altair_chart(charts.top_bar_chart(actors, "cast", color=charts.NEUTRAL_COLOR))
 
 # Explore titles
 with tab_explore:
