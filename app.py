@@ -27,6 +27,7 @@ from analysis import (
 )
 from dashboard_data import (
     apply_filters,
+    distinct_countries,
     filter_options,
     load_demo_data,
     load_real_data,
@@ -41,6 +42,7 @@ TABLE_COLUMNS = [
     "title", "type", "release_year", "country", "listed_in", "rating", "duration", "director",
 ]
 
+
 # Cached loaders
 @st.cache_data(show_spinner="Loading data...")
 def load_data(use_demo: bool) -> pd.DataFrame:
@@ -50,6 +52,7 @@ def load_data(use_demo: bool) -> pd.DataFrame:
 @st.cache_resource(show_spinner="Building the recommender (first time only)...")
 def get_recommender(_df: pd.DataFrame, data_key: str) -> ContentRecommender:
     return ContentRecommender(_df).fit()
+
 
 # Header and data source
 st.title("🎬 Netflix Data Explorer")
@@ -121,7 +124,7 @@ with tab_overview:
     k1.metric("Titles", f"{len(filtered):,}")
     k2.metric("Movies", f"{n_movies:,}")
     k3.metric("TV shows", f"{n_shows:,}")
-    k4.metric("Countries", f"{filtered['primary_country'].nunique():,}")
+    k4.metric("Countries", f"{distinct_countries(filtered):,}")
     movie_minutes = filtered.loc[filtered["type"] == "Movie", "duration_minutes"].dropna()
     k5.metric(
         "Median movie runtime",
@@ -257,4 +260,3 @@ with tab_recommend:
         recommendations = recommender.recommend(choice, n=n_recs, same_type=same_type)
         st.subheader("You might also like")
         st.dataframe(recommendations, hide_index=True)
-        
