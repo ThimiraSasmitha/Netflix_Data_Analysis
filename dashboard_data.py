@@ -18,3 +18,6 @@ from config import PROCESSED_DATA_PATH, RATING_GROUP_ORDER, RAW_DATA_PATH
 from data_cleaning import clean_data
 from data_loader import load_processed_data, load_raw_data
 from generate_sample_data import generate_sample_data
+
+# Columns searched by the "Explore titles" box
+SEARCH_COLUMNS = ["title", "cast", "director", "listed_in", "description"]
