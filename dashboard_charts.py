@@ -52,3 +52,20 @@ def additions_chart(yearly: pd.DataFrame) -> alt.Chart:
         )
         .properties(height=CHART_HEIGHT)
     )
+
+def type_donut(type_dist: pd.DataFrame) -> alt.Chart:
+    """Donut chart of Movies vs TV Shows."""
+    return (
+        alt.Chart(_prep(type_dist))
+        .mark_arc(innerRadius=60)
+        .encode(
+            theta=alt.Theta("count:Q"),
+            color=TYPE_COLOR,
+            tooltip=[
+                alt.Tooltip("type:N", title="Type"),
+                alt.Tooltip("count:Q", title="Titles", format=","),
+                alt.Tooltip("percentage:Q", title="Share (%)"),
+            ],
+        )
+        .properties(height=250)
+    )
