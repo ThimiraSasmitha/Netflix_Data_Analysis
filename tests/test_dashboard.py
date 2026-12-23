@@ -98,7 +98,7 @@ def test_search_treats_special_characters_literally(clean_df):
     assert search_titles(clean_df, "(").empty  # would raise if used as a regex
     assert search_titles(clean_df, "no such title").empty
 
-# data loading
+# Data loading
 def test_demo_data_is_clean_and_sized_as_requested():
     demo = load_demo_data(n_rows=50)
     assert len(demo) == 50  # the 5 injected duplicates are cleaned away
@@ -130,3 +130,21 @@ def test_load_real_data_without_any_file_gives_helpful_error(tmp_path, monkeypat
     monkeypatch.setattr(dashboard_data, "RAW_DATA_PATH", tmp_path / "b.csv")
     with pytest.raises(FileNotFoundError, match="main.py"):
         load_real_data()
+
+# Chart specs
+def _chart_builders(df):
+    """Every dashboard chart, built from the real analysis tables."""
+    import dashboard_charts as charts
+
+    return {
+        "additions": lambda: charts.additions_chart(titles_added_per_year(df)),
+        "donut": lambda: charts.type_donut(type_distribution(df)),
+        "audience": lambda: charts.rating_groups_chart(rating_group_distribution(df)),
+        "decades": lambda: charts.release_decades_chart(release_decade_distribution(df)),
+        "country mix": lambda: charts.country_mix_chart(country_content_mix(df)),
+        "top genres": lambda: charts.top_bar_chart(top_values(df, "listed_in"), "listed_in"),
+        "top actors": lambda: charts.top_bar_chart(top_values(df, "cast"), "cast"),
+        "genre trend": lambda: charts.genre_trend_chart(genre_trend_over_time(df)),
+        "runtimes": lambda: charts.movie_runtime_chart(df),
+        "seasons": lambda: charts.tv_seasons_chart(df),
+    }
