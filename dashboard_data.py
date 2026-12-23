@@ -27,3 +27,27 @@ def real_data_available() -> bool:
     """True if either the cleaned CSV or the raw Kaggle CSV is on disk."""
     return PROCESSED_DATA_PATH.exists() or RAW_DATA_PATH.exists()
 
+def load_real_data() -> pd.DataFrame:
+    """
+    Load the real dataset. Prefers the cleaned CSV written by `main.py`;
+    falls back to cleaning the raw Kaggle file on the fly.
+    """
+    if PROCESSED_DATA_PATH.exists():
+        df = load_processed_data(PROCESSED_DATA_PATH)
+    elif RAW_DATA_PATH.exists():
+        df = clean_data(load_raw_data(RAW_DATA_PATH))
+    else:
+        raise FileNotFoundError(
+            "No data found. Download netflix_titles.csv into data/raw/ "
+            "and run `python main.py`."
+        )
+    # empty descriptions are written as blanks in the CSV and read back as NaN
+    df["description"] = df["description"].fillna("")
+    return df
+
+def load_demo_data(n_rows: int = 2000) -> pd.DataFrame:
+    """Create and clean SYNTHETIC data so the app works without the dataset."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "demo.csv"
+        generate_sample_data(n_rows=n_rows, path=path)
+        return clean_data(load_raw_data(path))
