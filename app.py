@@ -111,3 +111,49 @@ has_dates = filtered["year_added"].notna().any()
 tab_overview, tab_where, tab_people, tab_explore, tab_recommend = st.tabs(
     ["📊 Overview", "🌍 Countries & genres", "👥 People", "🔎 Explore titles", "🎯 Recommender"]
 )
+
+# Overview
+with tab_overview:
+    n_movies = int((filtered["type"] == "Movie").sum())
+    n_shows = int((filtered["type"] == "TV Show").sum())
+
+    k1, k2, k3, k4, k5 = st.columns(5)
+    k1.metric("Titles", f"{len(filtered):,}")
+    k2.metric("Movies", f"{n_movies:,}")
+    k3.metric("TV shows", f"{n_shows:,}")
+    k4.metric("Countries", f"{filtered['primary_country'].nunique():,}")
+    movie_minutes = filtered.loc[filtered["type"] == "Movie", "duration_minutes"].dropna()
+    k5.metric(
+        "Median movie runtime",
+        f"{movie_minutes.median():.0f} min" if not movie_minutes.empty else "n/a",
+    )
+
+    st.subheader("Titles added per year")
+    if has_dates:
+        st.altair_chart(charts.additions_chart(titles_added_per_year(filtered)))
+    else:
+        st.info("None of the selected titles has a date added.")
+
+    left, right = st.columns(2)
+    with left:
+        st.subheader("Movies vs TV shows")
+        st.altair_chart(charts.type_donut(type_distribution(filtered)))
+    with right:
+        st.subheader("Who is it made for?")
+        st.altair_chart(charts.rating_groups_chart(rating_group_distribution(filtered)))
+
+    left, right = st.columns(2)
+    with left:
+        st.subheader("Release decades")
+        st.altair_chart(charts.release_decades_chart(release_decade_distribution(filtered)))
+    with right:
+        if n_movies and n_shows:
+            kind = st.radio("Durations of", ["Movies", "TV shows"], horizontal=True, key="duration_kind")
+        else:
+            kind = "Movies" if n_movies else "TV shows"
+        if kind == "Movies":
+            st.subheader("Movie runtimes")
+            st.altair_chart(charts.movie_runtime_chart(filtered))
+        else:
+            st.subheader("Seasons per TV show")
+            st.altair_chart(charts.tv_seasons_chart(filtered))
