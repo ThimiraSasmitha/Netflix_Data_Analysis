@@ -107,3 +107,23 @@ def release_decades_chart(table: pd.DataFrame) -> alt.Chart:
         )
         .properties(height=250)
     )
+
+# Countries, Genres, People
+def top_bar_chart(table: pd.DataFrame, label_col: str, color: str = NETFLIX_RED) -> alt.Chart:
+    """Horizontal bars for a 'top N' table with columns [label_col, count]."""
+    height = max(120, 28 * len(table) + 30)
+    return (
+        alt.Chart(_prep(table))
+        .mark_bar(color=color)
+        .encode(
+            x=alt.X("count:Q", title="Titles"),
+            y=alt.Y(f"{label_col}:N", sort="-x", title=None, axis=alt.Axis(labelLimit=260)),
+            tooltip=[
+                alt.Tooltip(f"{label_col}:N", title="Name"),
+                alt.Tooltip("count:Q", title="Titles"),
+            ],
+        )
+        .properties(height=height)
+    )
+
+ 
