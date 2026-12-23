@@ -190,3 +190,12 @@ def test_app_starts_without_errors_and_shows_the_demo_banner(run_app):
     ]
     assert any("synthetic" in warning.value for warning in app.warning)
     assert dict((m.label, m.value) for m in app.metric)["Titles"] == "2,000"
+
+def test_type_filter_updates_the_numbers(run_app):
+    app = run_app()
+    app.multiselect(key="types").set_value(["Movie"]).run()
+
+    assert not app.exception
+    assert dict((m.label, m.value) for m in app.metric)["TV shows"] == "0"
+    assert "2,000** of 2,000" not in _count_line(app)
+
