@@ -180,6 +180,76 @@ def test_every_chart_builds_a_valid_vega_lite_spec(data_fixture, request):
         assert spec, f"chart '{name}' produced an empty spec"
 
 
+def _movies(minutes) -> pd.DataFrame:
+    return pd.DataFrame({"type": "Movie", "duration_minutes": [float(m) for m in minutes]})
+
+
+def _records(spec: dict, key: str) -> list[dict]:
+    """The embedded data table of a chart spec that has a column called `key`."""
+    return next(rows for rows in spec["datasets"].values() if rows and key in rows[0])
+
+
+def test_runtime_histogram_uses_fixed_five_minute_bins():
+    import dashboard_charts as charts
+
+    bins = _records(charts.movie_runtime_chart(_movies([90, 95, 100, 120])).to_dict(), "movies")
+
+    widths = {row["end"] - row["start"] for row in bins}
+    assert widths == {charts.RUNTIME_BIN_MINUTES}
+    assert (bins[0]["start"], bins[-1]["end"]) == charts.RUNTIME_RANGE
+    assert sum(row["movies"] for row in bins) == 4
+
+
+def test_runtime_histogram_bars_start_at_zero():
+    import dashboard_charts as charts
+
+    bars = charts.movie_runtime_chart(_movies([90, 100])).to_dict()["layer"][0]
+    assert bars["encoding"]["y2"] == {"datum": 0}  # without it the bars float
+
+
+def test_runtime_median_uses_every_movie_including_outliers():
+    import dashboard_charts as charts
+
+    spec = charts.movie_runtime_chart(_movies([60, 100, 400])).to_dict()  # 400 is off the axis
+    assert _records(spec, "median")[0]["median"] == 100  # not 80, the median of the plotted ones
+
+
+def test_movies_outside_the_runtime_range_are_counted():
+    import dashboard_charts as charts
+
+    assert charts.movies_outside_runtime_range(_movies([3, 90, 100, 312])) == 2
+    assert charts.movies_outside_runtime_range(_movies([90, 100])) == 0
+
+
+def test_runtime_chart_handles_more_rows_than_altairs_5000_row_limit():
+    import dashboard_charts as charts
+
+    big = _movies([100] * 6000)  # the real dataset has ~6,100 movies
+    assert charts.movie_runtime_chart(big).to_dict()  # raises MaxRowsError if raw rows are shipped
+
+
+def test_donut_prints_the_percentage_on_each_slice(clean_df):
+    import dashboard_charts as charts
+
+    spec = charts.type_donut(type_distribution(clean_df)).to_dict()
+
+    assert sorted(row["label"] for row in _records(spec, "label")) == ["40.0%", "60.0%"]
+    label_layer = spec["layer"][1]
+    assert label_layer["mark"]["type"] == "text"
+    assert label_layer["encoding"]["color"] == {"value": "white"}  # else labels match their slice
+
+
+@pytest.mark.parametrize("data_fixture", ["clean_df", "sample_clean"])
+def test_dashboard_charts_avoid_the_dim_grey_that_vanishes_on_dark_backgrounds(data_fixture, request):
+    import json
+
+    pytest.importorskip("altair")
+    df = request.getfixturevalue(data_fixture)
+
+    for name, build in _chart_builders(df).items():
+        assert "#564D4D" not in json.dumps(build().to_dict()), f"chart '{name}' uses the dim grey"
+
+
 # The app itself (headless)
 @pytest.fixture
 def run_app(monkeypatch):
@@ -297,3 +367,22 @@ def test_countries_metric_counts_real_countries_only(run_app):
 
     assert expected == 20  # the generator uses 20 countries; 'Unknown' must not be the 21st
     assert dict((m.label, m.value) for m in app.metric)["Countries"] == str(expected)
+
+
+def test_app_notes_how_many_movies_fall_outside_the_runtime_chart(run_app, sample_clean, monkeypatch):
+    with_outliers = sample_clean.copy()
+    movie_rows = with_outliers.index[with_outliers["type"] == "Movie"][:2]
+    with_outliers.loc[movie_rows, "duration_minutes"] = [3.0, 312.0]
+    monkeypatch.setattr(dashboard_data, "load_demo_data", lambda: with_outliers)
+
+    app = run_app()
+
+    assert not app.exception
+    assert any("2 movies shorter than 30 or longer than 210" in c.value for c in app.caption)
+
+
+def test_app_shows_no_runtime_note_when_every_movie_fits(run_app):
+    app = run_app()  # generated runtimes all lie between 45 and 200 minutes
+
+    assert not app.exception
+    assert not any("not shown" in c.value for c in app.caption)
