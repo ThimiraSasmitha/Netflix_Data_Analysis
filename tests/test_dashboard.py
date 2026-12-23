@@ -97,3 +97,18 @@ def test_empty_or_blank_query_returns_everything(clean_df):
 def test_search_treats_special_characters_literally(clean_df):
     assert search_titles(clean_df, "(").empty  # would raise if used as a regex
     assert search_titles(clean_df, "no such title").empty
+
+# data loading
+def test_demo_data_is_clean_and_sized_as_requested():
+    demo = load_demo_data(n_rows=50)
+    assert len(demo) == 50  # the 5 injected duplicates are cleaned away
+    assert "rating_group" in demo.columns
+
+
+def test_real_data_availability_follows_the_files_on_disk(tmp_path, monkeypatch):
+    monkeypatch.setattr(dashboard_data, "PROCESSED_DATA_PATH", tmp_path / "clean.csv")
+    monkeypatch.setattr(dashboard_data, "RAW_DATA_PATH", tmp_path / "raw.csv")
+    assert not real_data_available()
+
+    (tmp_path / "clean.csv").write_text("x")
+    assert real_data_available()
