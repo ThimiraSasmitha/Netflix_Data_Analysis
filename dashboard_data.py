@@ -51,3 +51,18 @@ def load_demo_data(n_rows: int = 2000) -> pd.DataFrame:
         path = Path(tmp) / "demo.csv"
         generate_sample_data(n_rows=n_rows, path=path)
         return clean_data(load_raw_data(path))
+
+# Filter Options
+def filter_options(df: pd.DataFrame) -> dict:
+    """Everything the sidebar needs to build its widgets."""
+    years = df["release_year"].dropna().astype(int)
+    groups_present = set(df["rating_group"].dropna())
+    return {
+        "types": sorted(df["type"].dropna().unique()),
+        "year_min": int(years.min()),
+        "year_max": int(years.max()),
+        "rating_groups": [g for g in RATING_GROUP_ORDER if g in groups_present],
+        # most frequent first, so the dropdowns open with the popular choices
+        "countries": list(explode_multivalue(df, "country")["country"].value_counts().index),
+        "genres": list(explode_multivalue(df, "listed_in")["listed_in"].value_counts().index),
+    }
