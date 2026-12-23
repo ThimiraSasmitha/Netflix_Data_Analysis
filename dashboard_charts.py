@@ -189,3 +189,19 @@ def movie_runtime_chart(df: pd.DataFrame) -> alt.Chart:
         .encode(x="median:Q", tooltip=[alt.Tooltip("median:Q", title="Median (min)", format=".0f")])
     )
     return (bars + median).properties(height=250)
+
+def tv_seasons_chart(df: pd.DataFrame, cap: int = 8) -> alt.Chart:
+    """How many seasons do TV shows have? (cap and above are grouped)"""
+    seasons = df.loc[df["type"] == "TV Show", "num_seasons"].dropna().astype(int).clip(upper=cap)
+    counts = seasons.value_counts().sort_index().rename_axis("seasons").reset_index(name="shows")
+    counts["label"] = [f"{s}+" if s == cap else str(s) for s in counts["seasons"]]
+    return (
+        alt.Chart(_prep(counts))
+        .mark_bar(color=TYPE_COLORS["TV Show"])
+        .encode(
+            x=alt.X("label:N", sort=list(counts["label"]), title="Seasons", axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("shows:Q", title="TV shows"),
+            tooltip=[alt.Tooltip("label:N", title="Seasons"), alt.Tooltip("shows:Q", title="TV shows")],
+        )
+        .properties(height=250)
+    )
