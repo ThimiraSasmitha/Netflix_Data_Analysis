@@ -69,3 +69,22 @@ def type_donut(type_dist: pd.DataFrame) -> alt.Chart:
         )
         .properties(height=250)
     )
+
+def rating_groups_chart(table: pd.DataFrame) -> alt.Chart:
+    """Audience groups (Kids ... Adults), split by type, in a logical order."""
+    long = _long_by_type(table, "rating_group")
+    return (
+        alt.Chart(long)
+        .mark_bar()
+        .encode(
+            x=alt.X("rating_group:N", title=None, sort=list(table.index), axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("titles:Q", title="Titles"),
+            color=TYPE_COLOR,
+            tooltip=[
+                alt.Tooltip("rating_group:N", title="Audience"),
+                alt.Tooltip("type:N", title="Type"),
+                alt.Tooltip("titles:Q", title="Titles"),
+            ],
+        )
+        .properties(height=250)
+    )
