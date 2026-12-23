@@ -112,3 +112,21 @@ def test_real_data_availability_follows_the_files_on_disk(tmp_path, monkeypatch)
 
     (tmp_path / "clean.csv").write_text("x")
     assert real_data_available()
+
+def test_load_real_data_prefers_the_processed_csv(clean_df, tmp_path, monkeypatch):
+    processed = tmp_path / "clean.csv"
+    save_processed_data(clean_df, processed)
+    monkeypatch.setattr(dashboard_data, "PROCESSED_DATA_PATH", processed)
+    monkeypatch.setattr(dashboard_data, "RAW_DATA_PATH", tmp_path / "missing.csv")
+
+    loaded = load_real_data()
+
+    assert len(loaded) == len(clean_df)
+    assert loaded["description"].notna().all()
+
+
+def test_load_real_data_without_any_file_gives_helpful_error(tmp_path, monkeypatch):
+    monkeypatch.setattr(dashboard_data, "PROCESSED_DATA_PATH", tmp_path / "a.csv")
+    monkeypatch.setattr(dashboard_data, "RAW_DATA_PATH", tmp_path / "b.csv")
+    with pytest.raises(FileNotFoundError, match="main.py"):
+        load_real_data()
