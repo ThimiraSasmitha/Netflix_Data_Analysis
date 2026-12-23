@@ -242,3 +242,14 @@ def test_recommender_tab_returns_the_requested_number_of_titles(run_app):
     recs = next(d.value for d in app.dataframe if "similarity" in d.value.columns)
     assert len(recs) == 5
     assert title not in set(recs["title"])
+
+def test_app_copes_with_titles_that_have_no_date_added(run_app, sample_clean, monkeypatch):
+    undated = sample_clean.copy()
+    for column in ["date_added", "year_added", "month_added", "release_lag_years"]:
+        undated[column] = pd.NA
+    monkeypatch.setattr(dashboard_data, "load_demo_data", lambda: undated)
+
+    app = run_app()
+
+    assert not app.exception
+    assert any("date added" in info.value for info in app.info)
