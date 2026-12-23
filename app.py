@@ -9,3 +9,28 @@ It reads the data produced by `python main.py` (data/processed/netflix_clean.csv
 or cleans data/raw/netflix_titles.csv on the fly. With neither present it falls
 back to synthetic demo data.
 """
+
+from __future__ import annotations
+
+import pandas as pd
+import streamlit as st
+
+import dashboard_charts as charts
+from analysis import (
+    country_content_mix,
+    genre_trend_over_time,
+    rating_group_distribution,
+    release_decade_distribution,
+    titles_added_per_year,
+    top_values,
+    type_distribution,
+)
+from dashboard_data import (
+    apply_filters,
+    filter_options,
+    load_demo_data,
+    load_real_data,
+    real_data_available,
+    search_titles,
+)
+from recommender import ContentRecommender
