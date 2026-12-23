@@ -253,3 +253,10 @@ def test_app_copes_with_titles_that_have_no_date_added(run_app, sample_clean, mo
 
     assert not app.exception
     assert any("date added" in info.value for info in app.info)
+
+def test_app_explains_what_to_do_when_there_is_no_dataset(run_app):
+    app = run_app()
+    app.toggle(key="use_demo").set_value(False).run()
+
+    assert not app.exception
+    assert any("No dataset found" in info.value for info in app.info)
