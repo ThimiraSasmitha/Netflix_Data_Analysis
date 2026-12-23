@@ -88,3 +88,22 @@ def rating_groups_chart(table: pd.DataFrame) -> alt.Chart:
         )
         .properties(height=250)
     )
+
+def release_decades_chart(table: pd.DataFrame) -> alt.Chart:
+    """How old is the catalog? Titles per release decade."""
+    long = _long_by_type(table, "release_decade")
+    return (
+        alt.Chart(long)
+        .mark_bar()
+        .encode(
+            x=alt.X("release_decade:O", title="Release decade", axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("titles:Q", title="Titles"),
+            color=TYPE_COLOR,
+            tooltip=[
+                alt.Tooltip("release_decade:O", title="Decade"),
+                alt.Tooltip("type:N", title="Type"),
+                alt.Tooltip("titles:Q", title="Titles"),
+            ],
+        )
+        .properties(height=250)
+    )
