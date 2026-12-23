@@ -169,3 +169,23 @@ def genre_trend_chart(trend: pd.DataFrame) -> alt.Chart:
         .properties(height=CHART_HEIGHT)
     )
 
+# Durations
+def movie_runtime_chart(df: pd.DataFrame) -> alt.Chart:
+    """Histogram of movie runtimes with a median rule."""
+    minutes = _prep(
+        df.loc[df["type"] == "Movie", ["duration_minutes"]].dropna().astype(float)
+    )
+    bars = (
+        alt.Chart(minutes)
+        .mark_bar(color=NETFLIX_RED)
+        .encode(
+            x=alt.X("duration_minutes:Q", bin=alt.Bin(maxbins=30), title="Minutes"),
+            y=alt.Y("count():Q", title="Movies"),
+        )
+    )
+    median = (
+        alt.Chart(pd.DataFrame({"median": [float(minutes["duration_minutes"].median())]}))
+        .mark_rule(color=NETFLIX_BLACK, strokeDash=[6, 4], size=2)
+        .encode(x="median:Q", tooltip=[alt.Tooltip("median:Q", title="Median (min)", format=".0f")])
+    )
+    return (bars + median).properties(height=250)
