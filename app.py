@@ -230,3 +230,30 @@ with tab_explore:
         file_name="netflix_titles_filtered.csv",
         mime="text/csv",
     )
+
+# Recommender
+with tab_recommend:
+    st.write(
+        "Pick a title and get the most similar ones, based on genres, director, cast, "
+        "country and plot description. This searches the **whole** catalog, not just the filtered titles."
+    )
+    titles = sorted(df["title"].dropna().unique())
+    choice = st.selectbox(
+        "Title", titles, index=None, placeholder="Start typing a title...", key="rec_title"
+    )
+
+    c1, c2 = st.columns([1, 2])
+    same_type = c1.checkbox("Same type only", key="rec_same_type")
+    n_recs = c2.slider("Recommendations", 3, 20, 10, key="rec_n")
+
+    if choice:
+        picked = df[df["title"] == choice].iloc[0]
+        year = f"{int(picked['release_year'])}" if pd.notna(picked["release_year"]) else "year unknown"
+        st.markdown(f"**{picked['title']}** ({picked['type']}, {year}) - {picked['listed_in']}")
+        if picked["description"]:
+            st.caption(picked["description"])
+
+        recommender = get_recommender(df, data_key=f"{'demo' if use_demo else 'real'}-{len(df)}")
+        recommendations = recommender.recommend(choice, n=n_recs, same_type=same_type)
+        st.subheader("You might also like")
+        st.dataframe(recommendations, hide_index=True)
