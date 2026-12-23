@@ -76,3 +76,31 @@ def _contains_any(series: pd.Series, selected: Sequence[str]) -> pd.Series:
         for cell in series.fillna("")
     ]
     return pd.Series(flags, index=series.index)
+
+def apply_filters(
+    df: pd.DataFrame,
+    types: Sequence[str] = (),
+    release_years: tuple[int, int] | None = None,
+    rating_groups: Sequence[str] = (),
+    countries: Sequence[str] = (),
+    genres: Sequence[str] = (),
+) -> pd.DataFrame:
+    """
+    Filter the catalog. An empty selection means "don't filter on this", which
+    matches how multiselect widgets behave when nothing is picked.
+    """
+    mask = pd.Series(True, index=df.index)
+
+    if types:
+        mask &= df["type"].isin(types)
+    if release_years is not None:
+        low, high = release_years
+        mask &= df["release_year"].between(low, high)
+    if rating_groups:
+        mask &= df["rating_group"].isin(rating_groups)
+    if countries:
+        mask &= _contains_any(df["country"], countries)
+    if genres:
+        mask &= _contains_any(df["listed_in"], genres)
+
+    return df[mask]
