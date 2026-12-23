@@ -40,3 +40,13 @@ st.set_page_config(page_title="Netflix Data Explorer", page_icon="🎬", layout=
 TABLE_COLUMNS = [
     "title", "type", "release_year", "country", "listed_in", "rating", "duration", "director",
 ]
+
+# Cached loaders
+@st.cache_data(show_spinner="Loading data...")
+def load_data(use_demo: bool) -> pd.DataFrame:
+    return load_demo_data() if use_demo else load_real_data()
+
+
+@st.cache_resource(show_spinner="Building the recommender (first time only)...")
+def get_recommender(_df: pd.DataFrame, data_key: str) -> ContentRecommender:
+    return ContentRecommender(_df).fit()
