@@ -71,3 +71,11 @@ def test_country_filter_matches_titles_with_several_countries(clean_df):
 def test_genre_filter_matches_titles_with_several_genres(clean_df):
     assert set(apply_filters(clean_df, genres=["Dramas"])["title"]) == {"Alpha", "Delta"}
     assert set(apply_filters(clean_df, genres=["Comedies"])["title"]) == {"Alpha"}
+
+def test_filters_combine_with_and(clean_df):
+    result = apply_filters(clean_df, types=["Movie"], countries=["Canada"], genres=["Dramas"])
+    assert list(result["title"]) == ["Delta"]
+
+
+def test_filters_can_produce_an_empty_result(clean_df):
+    assert apply_filters(clean_df, types=["Movie"], genres=["Anime Series"]).empty
