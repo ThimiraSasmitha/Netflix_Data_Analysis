@@ -157,3 +157,36 @@ with tab_overview:
         else:
             st.subheader("Seasons per TV show")
             st.altair_chart(charts.tv_seasons_chart(filtered))
+
+# Countries & genres
+with tab_where:
+    top_n = st.slider("How many to show", 5, 20, 10, key="top_n_where")
+
+    left, right = st.columns(2)
+    with left:
+        st.subheader("Top countries")
+        mix = country_content_mix(filtered, n=top_n) if filtered["country"].ne("Unknown").any() else None
+        if mix is not None and not mix.empty:
+            st.altair_chart(charts.country_mix_chart(mix))
+        else:
+            st.info("No country information for these titles.")
+    with right:
+        genre_scope = st.radio("Genres of", ["All", "Movie", "TV Show"], horizontal=True, key="genre_scope")
+        st.subheader("Top genres")
+        genres_table = top_values(
+            filtered, "listed_in", n=top_n, content_type=None if genre_scope == "All" else genre_scope
+        )
+        if genres_table.empty:
+            st.info("No genres for this selection.")
+        else:
+            st.altair_chart(charts.top_bar_chart(genres_table, "listed_in"))
+
+    st.subheader("Top genres over time")
+    if has_dates:
+        trend = genre_trend_over_time(filtered, n=5)
+        if trend.empty:
+            st.info("Not enough data to show a trend.")
+        else:
+            st.altair_chart(charts.genre_trend_chart(trend))
+    else:
+        st.info("None of the selected titles has a date added.")
