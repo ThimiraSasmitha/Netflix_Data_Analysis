@@ -158,3 +158,21 @@ def test_every_chart_builds_a_valid_vega_lite_spec(data_fixture, request):
         spec = build().to_dict()  # raises if the spec or its data are invalid
         assert spec, f"chart '{name}' produced an empty spec"
 
+# The app itself (headless)
+@pytest.fixture
+def run_app(monkeypatch):
+    """Return a function that starts the app on synthetic data and runs it once."""
+    pytest.importorskip("streamlit")
+    import streamlit as st
+    from streamlit.testing.v1 import AppTest
+
+    st.cache_data.clear()
+    st.cache_resource.clear()
+    monkeypatch.setattr(dashboard_data, "real_data_available", lambda: False)
+
+    def _start() -> "AppTest":
+        app = AppTest.from_file(str(APP_PATH), default_timeout=120)
+        app.run()
+        return app
+
+    return _start
