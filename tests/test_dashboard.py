@@ -212,3 +212,21 @@ def test_filters_that_match_nothing_show_a_warning_instead_of_crashing(run_app):
     # the page must stop after the warning instead of drawing empty charts
     assert not app.metric
     assert not app.tabs
+
+def test_a_single_matching_title_still_renders_every_chart(run_app):
+    app = run_app()
+    app.multiselect(key="countries").set_value(["Egypt"])
+    app.multiselect(key="genres").set_value(["Horror Movies"])
+    app.run()
+
+    assert not app.exception
+    assert _count_line(app).startswith("**1** of")
+
+
+def test_search_box_narrows_the_results_table(run_app):
+    app = run_app()
+    app.text_input(key="query").set_value("detective").run()
+
+    assert not app.exception
+    caption = next(c.value for c in app.caption if c.value.endswith(" titles"))
+    assert 0 < int(caption.split()[0].replace(",", "")) < 2000
