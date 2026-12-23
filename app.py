@@ -75,3 +75,34 @@ if use_demo:
 
 df = load_data(use_demo)
 options = filter_options(df)
+
+# Sidebar filters
+with st.sidebar:
+    st.header("Filters")
+    st.caption("Leave a filter empty to include everything.")
+
+    types = st.multiselect("Type", options["types"], key="types")
+
+    if options["year_min"] < options["year_max"]:
+        release_years = st.slider(
+            "Release year",
+            options["year_min"],
+            options["year_max"],
+            (options["year_min"], options["year_max"]),
+            key="release_years",
+        )
+    else:
+        release_years = None
+
+    rating_groups = st.multiselect("Audience", options["rating_groups"], key="rating_groups")
+    countries = st.multiselect("Country", options["countries"], key="countries")
+    genres = st.multiselect("Genre", options["genres"], key="genres")
+
+filtered = apply_filters(df, types, release_years, rating_groups, countries, genres)
+st.markdown(f"**{len(filtered):,}** of {len(df):,} titles match the filters")
+
+if filtered.empty:
+    st.warning("No titles match these filters. Try removing one.")
+    st.stop()
+
+has_dates = filtered["year_added"].notna().any()
