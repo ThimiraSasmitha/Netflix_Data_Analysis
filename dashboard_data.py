@@ -22,10 +22,12 @@ from generate_sample_data import generate_sample_data
 # Columns searched by the "Explore titles" box
 SEARCH_COLUMNS = ["title", "cast", "director", "listed_in", "description"]
 
+
 # Loading
 def real_data_available() -> bool:
     """True if either the cleaned CSV or the raw Kaggle CSV is on disk."""
     return PROCESSED_DATA_PATH.exists() or RAW_DATA_PATH.exists()
+
 
 def load_real_data() -> pd.DataFrame:
     """
@@ -45,6 +47,7 @@ def load_real_data() -> pd.DataFrame:
     df["description"] = df["description"].fillna("")
     return df
 
+
 def load_demo_data(n_rows: int = 2000) -> pd.DataFrame:
     """Create and clean SYNTHETIC data so the app works without the dataset."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -52,7 +55,8 @@ def load_demo_data(n_rows: int = 2000) -> pd.DataFrame:
         generate_sample_data(n_rows=n_rows, path=path)
         return clean_data(load_raw_data(path))
 
-# Filter Options
+
+# Filter options
 def filter_options(df: pd.DataFrame) -> dict:
     """Everything the sidebar needs to build its widgets."""
     years = df["release_year"].dropna().astype(int)
@@ -67,6 +71,17 @@ def filter_options(df: pd.DataFrame) -> dict:
         "genres": list(explode_multivalue(df, "listed_in")["listed_in"].value_counts().index),
     }
 
+
+def distinct_countries(df: pd.DataFrame) -> int:
+    """
+    Number of different countries listed anywhere in the catalog.
+
+    Counts every country of a co-production (not just the first one) and
+    ignores the 'Unknown' placeholder.
+    """
+    return int(explode_multivalue(df, "country")["country"].nunique())
+
+
 # Filtering and search
 def _contains_any(series: pd.Series, selected: Sequence[str]) -> pd.Series:
     """True where a comma-separated cell contains at least one selected value."""
@@ -76,6 +91,7 @@ def _contains_any(series: pd.Series, selected: Sequence[str]) -> pd.Series:
         for cell in series.fillna("")
     ]
     return pd.Series(flags, index=series.index)
+
 
 def apply_filters(
     df: pd.DataFrame,
@@ -104,6 +120,7 @@ def apply_filters(
         mask &= _contains_any(df["listed_in"], genres)
 
     return df[mask]
+
 
 def search_titles(df: pd.DataFrame, query: str) -> pd.DataFrame:
     """Case-insensitive substring search across title, cast, director, genre and plot."""
