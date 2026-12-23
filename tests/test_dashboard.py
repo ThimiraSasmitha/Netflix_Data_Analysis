@@ -79,3 +79,21 @@ def test_filters_combine_with_and(clean_df):
 
 def test_filters_can_produce_an_empty_result(clean_df):
     assert apply_filters(clean_df, types=["Movie"], genres=["Anime Series"]).empty
+
+# search_titles
+def test_search_matches_plot_text_case_insensitively(clean_df):
+    assert list(search_titles(clean_df, "SAMURAI")["title"]) == ["Beta"]
+
+
+def test_search_matches_cast_names(clean_df):
+    assert set(search_titles(clean_df, "actor c")["title"]) == {"Delta", "Epsilon"}
+
+
+def test_empty_or_blank_query_returns_everything(clean_df):
+    assert len(search_titles(clean_df, "")) == len(clean_df)
+    assert len(search_titles(clean_df, "   ")) == len(clean_df)
+
+
+def test_search_treats_special_characters_literally(clean_df):
+    assert search_titles(clean_df, "(").empty  # would raise if used as a regex
+    assert search_titles(clean_df, "no such title").empty
