@@ -106,3 +106,8 @@ if filtered.empty:
     st.stop()
 
 has_dates = filtered["year_added"].notna().any()
+
+# Tabs
+tab_overview, tab_where, tab_people, tab_explore, tab_recommend = st.tabs(
+    ["📊 Overview", "🌍 Countries & genres", "👥 People", "🔎 Explore titles", "🎯 Recommender"]
+)
