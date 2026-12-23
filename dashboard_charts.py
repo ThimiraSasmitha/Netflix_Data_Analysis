@@ -32,3 +32,23 @@ def _long_by_type(table: pd.DataFrame, id_col: str) -> pd.DataFrame:
     data = data.drop(columns=["Total"], errors="ignore")
     data = data.reset_index().rename(columns={data.index.name or "index": id_col})
     return _prep(data.melt(id_vars=id_col, var_name="type", value_name="titles"))
+
+# Overview
+def additions_chart(yearly: pd.DataFrame) -> alt.Chart:
+    """Stacked columns: titles added per year, split by type."""
+    long = _long_by_type(yearly, "year_added")
+    return (
+        alt.Chart(long)
+        .mark_bar()
+        .encode(
+            x=alt.X("year_added:O", title="Year added", axis=alt.Axis(labelAngle=-45)),
+            y=alt.Y("titles:Q", title="Titles added"),
+            color=TYPE_COLOR,
+            tooltip=[
+                alt.Tooltip("year_added:O", title="Year"),
+                alt.Tooltip("type:N", title="Type"),
+                alt.Tooltip("titles:Q", title="Titles"),
+            ],
+        )
+        .properties(height=CHART_HEIGHT)
+    )
