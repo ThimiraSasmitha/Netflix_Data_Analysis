@@ -1,0 +1,6 @@
+
+Requirements dashboard
+ · TXT
+-r requirements.txt
+streamlit>=1.40
+ 
