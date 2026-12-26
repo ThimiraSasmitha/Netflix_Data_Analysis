@@ -6,3 +6,17 @@ valid, that every code cell is syntactically correct, and that everything it
 imports from the project still exists, so renaming a function in analysis.py
 cannot silently break the notebook.
 """
+
+import ast
+import importlib
+import json
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+NOTEBOOK = ROOT / "notebooks" / "netflix_analysis.ipynb"
+
+
+@pytest.fixture(scope="module")
+
