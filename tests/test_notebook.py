@@ -30,3 +30,8 @@ def _source(cell: dict) -> str:
 def _code_cells(notebook: dict) -> list[str]:
     return [_source(cell) for cell in notebook["cells"] if cell["cell_type"] == "code"]
 
+def test_notebook_is_valid_nbformat_4_and_starts_with_a_title(notebook):
+    assert notebook["nbformat"] == 4
+    assert notebook["cells"][0]["cell_type"] == "markdown"
+    assert _source(notebook["cells"][0]).startswith("# ")
+
