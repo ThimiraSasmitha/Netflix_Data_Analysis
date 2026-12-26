@@ -56,7 +56,7 @@ def test_everything_imported_from_the_project_exists(notebook):
                     assert hasattr(module, alias.name), f"{node.module}.{alias.name} no longer exists"
                     checked += 1
 
-    assert checked >= 15  # the notebook really does reuse the project's code
+    assert checked >= 15
 
 def test_notebook_does_not_import_the_chart_saving_module(notebook):
     # visualizations.py switches matplotlib to a file-only backend, which would stop charts showing inline
