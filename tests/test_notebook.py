@@ -27,3 +27,6 @@ def _source(cell: dict) -> str:
     source = cell["source"]
     return source if isinstance(source, str) else "".join(source)
 
+def _code_cells(notebook: dict) -> list[str]:
+    return [_source(cell) for cell in notebook["cells"] if cell["cell_type"] == "code"]
+
