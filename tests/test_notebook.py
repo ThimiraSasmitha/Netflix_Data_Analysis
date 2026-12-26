@@ -35,3 +35,12 @@ def test_notebook_is_valid_nbformat_4_and_starts_with_a_title(notebook):
     assert notebook["cells"][0]["cell_type"] == "markdown"
     assert _source(notebook["cells"][0]).startswith("# ")
 
+def test_every_code_cell_is_valid_python(notebook):
+    cells = _code_cells(notebook)
+    assert len(cells) >= 15
+    for number, source in enumerate(cells, start=1):
+        try:
+            ast.parse(source)
+        except SyntaxError as err:  # pragma: no cover - only on failure
+            pytest.fail(f"code cell {number} is not valid Python: {err}\n{source[:200]}")
+
