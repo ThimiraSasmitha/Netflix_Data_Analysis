@@ -58,3 +58,6 @@ def test_everything_imported_from_the_project_exists(notebook):
 
     assert checked >= 15  # the notebook really does reuse the project's code
 
+def test_notebook_does_not_import_the_chart_saving_module(notebook):
+    # visualizations.py switches matplotlib to a file-only backend, which would stop charts showing inline
+    assert not any("import visualizations" in s or "from visualizations" in s for s in _code_cells(notebook))
