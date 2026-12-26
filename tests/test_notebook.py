@@ -20,3 +20,6 @@ NOTEBOOK = ROOT / "notebooks" / "netflix_analysis.ipynb"
 
 @pytest.fixture(scope="module")
 
+def notebook() -> dict:
+    return json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+
