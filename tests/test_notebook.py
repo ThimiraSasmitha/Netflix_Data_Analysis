@@ -23,3 +23,7 @@ NOTEBOOK = ROOT / "notebooks" / "netflix_analysis.ipynb"
 def notebook() -> dict:
     return json.loads(NOTEBOOK.read_text(encoding="utf-8"))
 
+def _source(cell: dict) -> str:
+    source = cell["source"]
+    return source if isinstance(source, str) else "".join(source)
+
