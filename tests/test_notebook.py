@@ -44,3 +44,17 @@ def test_every_code_cell_is_valid_python(notebook):
         except SyntaxError as err:  # pragma: no cover - only on failure
             pytest.fail(f"code cell {number} is not valid Python: {err}\n{source[:200]}")
 
+def test_everything_imported_from_the_project_exists(notebook):
+    project_modules = {path.stem for path in ROOT.glob("*.py")}
+    checked = 0
+
+    for source in _code_cells(notebook):
+        for node in ast.walk(ast.parse(source)):
+            if isinstance(node, ast.ImportFrom) and node.module in project_modules:
+                module = importlib.import_module(node.module)
+                for alias in node.names:
+                    assert hasattr(module, alias.name), f"{node.module}.{alias.name} no longer exists"
+                    checked += 1
+
+    assert checked >= 15  # the notebook really does reuse the project's code
+
