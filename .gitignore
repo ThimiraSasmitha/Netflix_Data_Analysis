@@ -223,3 +223,7 @@ __marimo__/
 # Project data and generated outputs
 data/
 outputs/
+
+# Editor settings
+.vscode/
+.continue/
