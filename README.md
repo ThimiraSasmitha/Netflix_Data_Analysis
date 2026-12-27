@@ -1,4 +1,5 @@
 # Netflix Data Analysis
+[![Tests](https://github.com/ThimiraSasmitha/Netflix_Data_Analysis/actions/workflows/tests.yml/badge.svg)](https://github.com/ThimiraSasmitha/Netflix_Data_Analysis/actions/workflows/tests.yml)
 
 An end-to-end data analysis project on the **Netflix Movies & TV Shows** dataset, built with Python and pandas. It cleans the raw data, explores how the catalog has grown and what it contains, exports the results as tables and charts, and includes a content-based recommender that suggests similar titles.
 
